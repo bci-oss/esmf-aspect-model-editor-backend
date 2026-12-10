@@ -31,6 +31,7 @@ import org.eclipse.esmf.ame.MediaTypeExtension;
 import org.eclipse.esmf.ame.exceptions.GenerationException;
 import org.eclipse.esmf.ame.exceptions.UriNotDefinedException;
 import org.eclipse.esmf.ame.model.MockFileUpload;
+import org.eclipse.esmf.ame.MediaTypeExtension;
 import org.eclipse.esmf.ame.services.GenerateService;
 import org.eclipse.esmf.aspectmodel.generator.diagram.DiagramGenerationConfig;
 import org.eclipse.esmf.aspectmodel.generator.openapi.PagingOption;
@@ -113,12 +114,13 @@ class GenerateControllerTest {
    @Test
    void testGenerateAasxSuccess() {
       final CompletedFileUpload upload = MockFileUpload.create( "model.ttl" );
-      when( generateService.generateAASXFile( eq( upload ), any( URI.class ) ) ).thenReturn( "aasx-content" );
+      final byte[] expectedBytes = { 0x50, 0x4b, (byte) 0xff, 0x00 };
+      when( generateService.generateAASXFile( eq( upload ), any( URI.class ) ) ).thenReturn( expectedBytes );
 
-      final HttpResponse<String> response = controller.generateAasx( Optional.of( VALID_URI ), upload );
+      final HttpResponse<byte[]> response = controller.generateAasx( Optional.of( VALID_URI ), upload );
 
       assertEquals( HttpStatus.OK, response.getStatus() );
-      assertEquals( "aasx-content", response.body() );
+      assertArrayEquals( expectedBytes, response.body() );
    }
 
    @Test
